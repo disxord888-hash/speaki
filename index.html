@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ｽﾋﾟｷ - 粉雪 リピートカウンター</title>
+    <meta name="description" content="ｽﾋﾟｷ - 粉雪のリピート回数をカウントするツール">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&family=Outfit:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-card: rgba(20, 20, 50, 0.85);
+            --accent-1: #6c63ff;
+            --accent-2: #ff6b9d;
+            --accent-3: #00d4ff;
+            --text-primary: #e8e8ff;
+            --text-secondary: #a0a0cc;
+            --glow-color: #6c63ff;
+            --snow-color: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'M PLUS Rounded 1c', 'Outfit', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 雪のアニメーション */
+        .snowfall {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: var(--snow-color);
+            font-size: 1em;
+            animation: fall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px) rotate(0deg) translateX(0);
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg) translateX(50px);
+            }
+        }
+
+        /* 背景グラデーション */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255, 107, 157, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 800px;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /* ヘッダー */
+        .header {
+            text-align: center;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-3), var(--accent-1), var(--accent-2));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+            letter-spacing: 0.05em;
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        /* 動画プレイヤーカード */
+        .player-card {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            backdrop-filter: blur(20px);
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* カウンターセクション */
+        .counter-section {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px 24px;
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            backdrop-filter: blur(20px);
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .counter-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .counter-display {
+            font-size: 5rem;
+            font-weight: 900;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--accent-3), var(--accent-1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            text-shadow: none;
+            filter: drop-shadow(0 0 20px rgba(108, 99, 255, 0.4));
+            transition: transform 0.15s ease;
+        }
+
+        .counter-display.bump {
+            transform: scale(1.15);
+        }
+
+        .counter-unit {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .konayuki-meter {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meter-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .meter-bar-container {
+            width: 100%;
+            max-width: 400px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .meter-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .tier-badge {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        /* コントロール */
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-1), #8b7aff);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757, #ff6b9d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        /* 称号リスト */
+        .milestones {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease-out 0.8s both;
+        }
+
+        .milestones h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: var(--accent-3);
+        }
+
+        .milestone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+        }
+
+        .milestone-item {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .milestone-item.achieved {
+            background: rgba(108, 99, 255, 0.15);
+            border-color: rgba(108, 99, 255, 0.4);
+            box-shadow: 0 0 15px rgba(108, 99, 255, 0.15);
+        }
+
+        .milestone-item .count {
+            font-weight: 900;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            color: var(--accent-1);
+        }
+
+        .milestone-item .title {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+        }
+
+        .milestone-item.achieved .title {
+            color: var(--text-primary);
+        }
+
+        /* トースト通知 */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 24px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent-1);
+            color: var(--text-primary);
+            font-weight: 700;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            animation: toastIn 0.4s ease-out, toastOut 0.4s ease-in 2.5s forwards;
+            backdrop-filter: blur(12px);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        /* ソース切替タブ */
+        .source-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .source-tab {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .source-tab.active {
+            background: var(--accent-1);
+            color: white;
+            box-shadow: 0 2px 10px rgba(108, 99, 255, 0.4);
+        }
+
+        .source-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        /* パーティクル */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: particleFly 1.5s ease-out forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0deg);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) scale(0.3) rotate(360deg);
+            }
+        }
+
+        /* モバイル */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .counter-display {
+                font-size: 3.5rem;
+            }
+
+            .milestone-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+
+        .history-section {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease-out 1s both;
+        }
+
+        .history-section h2 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: var(--accent-3);
+        }
+
+        .history-log {
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-log::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-log::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .history-log::-webkit-scrollbar-thumb {
+            background: var(--accent-1);
+            border-radius: 2px;
+        }
+
+        .history-entry {
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .history-entry .time {
+            color: var(--accent-3);
+            font-family: 'Outfit', monospace;
+            margin-right: 8px;
+        }
+
+        /* JSON読み込みエリア */
+        .json-drop-zone {
+            border: 2px dashed rgba(108, 99, 255, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .json-drop-zone:hover,
+        .json-drop-zone.dragover {
+            border-color: var(--accent-1);
+            background: rgba(108, 99, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .json-drop-zone input[type="file"] {
+            display: none;
+        }
+
+        .data-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            justify-content: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+        }
+
+        .status-dot.error {
+            background: #ff4757;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 雪のエフェクト -->
+    <div class="snowfall" id="snowfall"></div>
+
+    <!-- トースト通知 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 祝砲パーティクル -->
+    <div class="celebration" id="celebration"></div>
+
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <h1>❄️ ｽﾋﾟｷ - 粉雪 ❄️</h1>
+            <p class="subtitle">リピートカウンター ～ こなぁぁぁぁゆきぃぃぃ ～</p>
+        </header>
+
+        <!-- 動画プレイヤー -->
+        <div class="player-card">
+            <div class="source-tabs">
+                <button class="source-tab active" id="tabNico" onclick="switchSource('nico')">ニコニコ動画</button>
+                <button class="source-tab" id="tabYT" onclick="switchSource('yt')">YouTube</button>
+            </div>
+            <div class="video-wrapper" id="videoWrapper">
+                <iframe id="nicoPlayer" src="https://embed.nicovideo.jp/watch/sm45744079?autoplay=1&loop=1"
+                    allowfullscreen allow="autoplay"></iframe>
+            </div>
+        </div>
+
+        <!-- カウンター -->
+        <div class="counter-section">
+            <div class="counter-label">REPEAT COUNT</div>
+            <div class="counter-display" id="counterDisplay">0</div>
+            <div class="counter-unit">回 リピート</div>
+
+            <div class="konayuki-meter">
+                <div class="meter-label">次の称号まで: <span id="nextMilestoneLabel">---</span></div>
+                <div class="meter-bar-container">
+                    <div class="meter-bar" id="meterBar"></div>
+                </div>
+            </div>
+
+            <div class="tier-badge" id="tierBadge">🔰 はじめまして</div>
+
+            <div class="data-status" id="dataStatus">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">データ読み込み中...</span>
+            </div>
+        </div>
+
+        <!-- コントロール -->
+        <div class="controls">
+            <button class="btn btn-primary" id="btnDownload" onclick="downloadJSON()">
+                💾 JSONダウンロード
+            </button>
+            <button class="btn btn-secondary" id="btnExport" onclick="exportLog()">
+                📋 ログをコピー
+            </button>
+        </div>
+
+        <!-- JSON読み込み -->
+        <div class="json-drop-zone" id="jsonDropZone" onclick="document.getElementById('jsonFileInput').click()">
+            📂 JSONファイルをドラッグ＆ドロップ または クリックで読み込み
+            <input type="file" id="jsonFileInput" accept=".json">
+        </div>
+
+        <!-- マイルストーン -->
+        <div class="milestones">
+            <h2>🏆 称号一覧</h2>
+            <div class="milestone-grid" id="milestoneGrid"></div>
+        </div>
+
+        <!-- 履歴ログ -->
+        <div class="history-section">
+            <h2>📜 リピート履歴</h2>
+            <div class="history-log" id="historyLog">
+                <div class="history-entry">
+                    <span class="time">--:--:--</span>
+                    データを読み込んでいます...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 設定 =====
+        const MILESTONES = [
+            { count: 1, title: 'はじめてのｽﾋﾟｷ', emoji: '🔰' },
+            { count: 3, title: 'こなゆき入門', emoji: '❄️' },
+            { count: 5, title: 'ｽﾋﾟｷ見習い', emoji: '🌨️' },
+            { count: 10, title: 'こなゆき中毒者', emoji: '⛄' },
+            { count: 15, title: 'リピートの鬼', emoji: '👹' },
+            { count: 20, title: 'ｽﾋﾟｷマスター', emoji: '🎖️' },
+            { count: 30, title: '粉雪の申し子', emoji: '🌟' },
+            { count: 50, title: '伝説のリピーター', emoji: '👑' },
+            { count: 75, title: 'こなゆきの化身', emoji: '🏔️' },
+            { count: 100, title: 'ｽﾋﾟｷ神', emoji: '⚡' },
+            { count: 150, title: '粉雪の超越者', emoji: '🔮' },
+            { count: 200, title: '永遠のこなゆき', emoji: '💎' },
+            { count: 300, title: 'ｽﾋﾟｷ世界の創造主', emoji: '🌌' },
+            { count: 500, title: '宇宙一のリピーター', emoji: '🚀' },
+            { count: 1000, title: 'こなぁぁぁぁゆきぃぃぃの権化', emoji: '✨' },
+        ];
+
+        // ===== 状態（メモリ上のみ、保存はJSON経由） =====
+        let repeatCount = 0;
+        let history = [];
+        let currentSource = 'nico';
+        let ytPlayer = null;
+        let ytPlayerReady = false;
+
+        // ===== 初期化 =====
+        async function init() {
+            createSnowflakes();
+            setupDragDrop();
+            renderMilestones();
+
+            // data.json を自動読み込み試行
+            await loadDataJSON();
+
+            updateDisplay();
+            renderHistory();
+
+            // ニコニコのメッセージイベント監視
+            window.addEventListener('message', handleNicoMessage);
+        }
+
+        // ===== data.json 読み込み =====
+        async function loadDataJSON() {
+            try {
+                const res = await fetch('data.json');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                applyData(data);
+                setStatus(true, `data.json 読み込み完了（${repeatCount}回）`);
+            } catch (e) {
+                setStatus(false, 'data.json が見つかりません — JSONファイルを読み込んでください');
+                console.warn('data.json の読み込みに失敗:', e.message);
+            }
+        }
+
+        // ===== JSONデータ適用 =====
+        function applyData(data) {
+            if (typeof data.repeatCount === 'number') {
+                repeatCount = data.repeatCount;
+            }
+            if (Array.isArray(data.history)) {
+                history = data.history;
+            }
+        }
+
+        // ===== ステータス表示 =====
+        function setStatus(ok, text) {
+            const dot = document.getElementById('statusDot');
+            const label = document.getElementById('statusText');
+            dot.className = ok ? 'status-dot' : 'status-dot error';
+            label.textContent = text;
+        }
+
+        // ===== ファイル入力・ドラッグ＆ドロップ =====
+        function setupDragDrop() {
+            const zone = document.getElementById('jsonDropZone');
+            const input = document.getElementById('jsonFileInput');
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('dragover');
+            });
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) loadFile(file);
+            });
+            input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) loadFile(file);
+                input.value = '';
+            });
+        }
+
+        function loadFile(file) {
+            if (!file.name.endsWith('.json')) {
+                showToast('⚠️ JSONファイルを選択してください');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    applyData(data);
+                    updateDisplay();
+                    renderHistory();
+                    setStatus(true, `${file.name} 読み込み完了（${repeatCount}回）`);
+                    showToast(`📂 ${file.name} を読み込みました（${repeatCount}回）`);
+                } catch (err) {
+                    showToast('⚠️ JSONの解析に失敗しました');
+                    setStatus(false, 'JSONの解析に失敗しました');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ===== JSONダウンロード =====
+        function downloadJSON() {
+            const data = {
+                repeatCount: repeatCount,
+                history: history,
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('💾 data.json をダウンロードしました');
+        }
+
+        // ===== 雪エフェクト =====
+        function createSnowflakes() {
+            const container = document.getElementById('snowfall');
+            const snowChars = ['❄', '❅', '❆', '✦', '·'];
+            for (let i = 0; i < 40; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.fontSize = (Math.random() * 0.8 + 0.4) + 'em';
+                flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+                flake.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        // ===== ソース切替 =====
+        function switchSource(source) {
+            currentSource = source;
+            const wrapper = document.getElementById('videoWrapper');
+            document.getElementById('tabNico').classList.toggle('active', source === 'nico');
+            document.getElementById('tabYT').classList.toggle('active', source === 'yt');
+
+            if (source === 'nico') {
+                wrapper.innerHTML = `
+          <iframe
+            id="nicoPlayer"
+            src="https://embed.nicovideo.jp/watch/sm45744079?autoplay=1&loop=1"
+            allowfullscreen
+            allow="autoplay"
+          ></iframe>
+        `;
+                ytPlayer = null;
+                ytPlayerReady = false;
+            } else {
+                wrapper.innerHTML = '<div id="ytPlayerDiv"></div>';
+                loadYTPlayer();
+            }
+        }
+
+        // ===== YouTube Player =====
+        function loadYTPlayer() {
+            if (typeof YT === 'undefined' || typeof YT.Player === 'undefined') {
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                document.head.appendChild(tag);
+            } else {
+                createYTPlayer();
+            }
+        }
+
+        function createYTPlayer() {
+            ytPlayer = new YT.Player('ytPlayerDiv', {
+                videoId: 'HDjdSK-oRC4',
+                playerVars: {
+                    autoplay: 1,
+                    loop: 1,
+                    playlist: 'HDjdSK-oRC4',
+                },
+                events: {
+                    onReady: () => { ytPlayerReady = true; },
+                    onStateChange: onYTStateChange,
+                },
+            });
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+            if (currentSource === 'yt') {
+                createYTPlayer();
+            }
+        };
+
+        function onYTStateChange(event) {
+            if (event.data === 0) {
+                incrementCount('YouTube自動検知');
+            }
+        }
+
+        // ===== ニコニコ メッセージ監視 =====
+        function handleNicoMessage(event) {
+            try {
+                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+                if (data && (data.eventName === 'playerStatusUpdate' || data.eventName === 'ended' || data.type === 'ended')) {
+                    incrementCount('ニコニコ自動検知');
+                }
+            } catch (e) { }
+        }
+
+        // ===== カウント操作 =====
+        function incrementCount(source) {
+            repeatCount++;
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0') + ' ' +
+                String(now.getHours()).padStart(2, '0') + '-' +
+                String(now.getMinutes()).padStart(2, '0') + '-' +
+                String(now.getSeconds()).padStart(2, '0');
+            const entry = { time: timeStr, message: `リピート #${repeatCount}（${source}）` };
+            history.unshift(entry);
+
+            updateDisplay();
+            renderHistory();
+            checkMilestone();
+
+            // バンプアニメーション
+            const display = document.getElementById('counterDisplay');
+            display.classList.add('bump');
+            setTimeout(() => display.classList.remove('bump'), 150);
+        }
+
+        // ===== 表示更新 =====
+        function updateDisplay() {
+            document.getElementById('counterDisplay').textContent = repeatCount.toLocaleString();
+
+            // 現在の称号
+            let currentTier = { count: 0, title: 'はじめまして', emoji: '🔰' };
+            for (const m of MILESTONES) {
+                if (repeatCount >= m.count) currentTier = m;
+            }
+            document.getElementById('tierBadge').textContent = `${currentTier.emoji} ${currentTier.title}`;
+
+            // 次のマイルストーンまでのプログレス
+            const nextMilestone = MILESTONES.find(m => m.count > repeatCount);
+            if (nextMilestone) {
+                const prevCount = currentTier.count;
+                const progress = ((repeatCount - prevCount) / (nextMilestone.count - prevCount)) * 100;
+                document.getElementById('meterBar').style.width = Math.min(progress, 100) + '%';
+                document.getElementById('nextMilestoneLabel').textContent =
+                    `${nextMilestone.emoji} ${nextMilestone.title}（${nextMilestone.count}回）`;
+            } else {
+                document.getElementById('meterBar').style.width = '100%';
+                document.getElementById('nextMilestoneLabel').textContent = '全称号達成！ 🎉';
+            }
+
+            renderMilestones();
+        }
+
+        // ===== マイルストーン =====
+        function renderMilestones() {
+            const grid = document.getElementById('milestoneGrid');
+            grid.innerHTML = MILESTONES.map(m => `
+        <div class="milestone-item ${repeatCount >= m.count ? 'achieved' : ''}">
+          <span class="count">${m.emoji} ${m.count}回</span>
+          <span class="title">${m.title}</span>
+        </div>
+      `).join('');
+        }
+
+        function checkMilestone() {
+            const achieved = MILESTONES.find(m => m.count === repeatCount);
+            if (achieved) {
+                showToast(`🎉 称号獲得！「${achieved.emoji} ${achieved.title}」`);
+                spawnParticles();
+            }
+        }
+
+        // ===== 履歴描画 =====
+        function renderHistory() {
+            const log = document.getElementById('historyLog');
+            if (history.length === 0) {
+                log.innerHTML = `
+          <div class="history-entry">
+            <span class="time">--:--:--</span>
+            まだリピート履歴がありません
+          </div>
+        `;
+                return;
+            }
+            log.innerHTML = history.map(e => `
+        <div class="history-entry">
+          <span class="time">${e.time}</span>
+          ${e.message}
+        </div>
+      `).join('');
+        }
+
+        // ===== トースト =====
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ===== パーティクル =====
+        function spawnParticles() {
+            const container = document.getElementById('celebration');
+            const emojis = ['❄️', '⛄', '🎉', '✨', '🌟', '💫', '🎵'];
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = (40 + Math.random() * 30) + '%';
+                particle.style.animationDuration = (1 + Math.random()) + 's';
+                particle.style.animationDelay = (Math.random() * 0.5) + 's';
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 2000);
+            }
+        }
+
+        // ===== ログエクスポート =====
+        function exportLog() {
+            const lines = [
+                `ｽﾋﾟｷ - 粉雪 リピートカウンター`,
+                `総リピート回数: ${repeatCount}`,
+                `---`,
+                ...history.map(e => `[${e.time}] ${e.message}`)
+            ];
+            navigator.clipboard.writeText(lines.join('\n')).then(() => {
+                showToast('📋 ログをクリップボードにコピーしました');
+            }).catch(() => {
+                showToast('⚠️ コピーに失敗しました');
+            });
+        }
+
+        // ===== 起動 =====
+        init();
+    </script>
+</body>
+
+</html>
